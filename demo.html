@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMSIC Invisible Guardian - Loop of Protection Demo</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/demo.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="demoApp">
+        <!-- Demo Header -->
+        <header class="demo-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>UMSIC Invisible Guardian</span>
+                </div>
+                <div class="demo-title">
+                    <h1>Loop of Protection Demo</h1>
+                    <p>Real-time Safety Incident Response System</p>
+                </div>
+                <div class="demo-controls">
+                    <button class="btn btn-primary" id="startDemoBtn">
+                        <i class="fas fa-play"></i> Start Demo
+                    </button>
+                    <button class="btn btn-secondary" id="resetDemoBtn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Demo Main Content -->
+        <main class="demo-main">
+            <!-- Demo Progress -->
+            <section class="demo-progress">
+                <div class="progress-steps">
+                    <div class="step active" data-step="1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Detection</div>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Worker Alert</div>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Supervisor Intervention</div>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Management Documentation</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo Stage -->
+            <section class="demo-stage">
+                <div class="stage-container">
+                    <!-- CCTV Feed -->
+                    <div class="cctv-monitor">
+                        <div class="monitor-header">
+                            <span>CAMERA 02 - Level 20, Leading Edge</span>
+                            <div class="recording-indicator">
+                                <div class="rec-dot"></div>
+                                REC
+                            </div>
+                        </div>
+                        <div class="monitor-screen" id="cctvScreen">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' viewBox='0 0 640 480'%3E%3Crect width='640' height='480' fill='%231a1a1a'/%3E%3Crect x='50' y='100' width='120' height='200' fill='none' stroke='%23333' stroke-width='2' stroke-dasharray='5,5'/%3E%3Ctext x='110' y='90' text-anchor='middle' fill='%23666' font-family='Arial' font-size='14'%3EWorker Zone%3C/text%3E%3Crect x='400' y='150' width='80' height='150' fill='none' stroke='%23333' stroke-width='2'/%3E%3Ctext x='440' y='140' text-anchor='middle' fill='%23666' font-family='Arial' font-size='14'%3ESafe Zone%3C/text%3E%3Cline x1='320' y1='0' x2='320' y2='480' stroke='%23444' stroke-width='1' stroke-dasharray='10,5'/%3E%3Ctext x='325' y='20' fill='%23888' font-family='Arial' font-size='12'%3ELeading Edge%3C/text%3E%3C/svg%3E" alt="CCTV Feed">
+                            <div class="ai-overlay" id="aiOverlay">
+                                <!-- AI bounding boxes will appear here -->
+                            </div>
+                        </div>
+                        <div class="monitor-footer">
+                            <span class="timestamp" id="timestamp">2024-12-18 14:35:22</span>
+                            <span class="ai-status" id="aiStatus">AI: Analyzing...</span>
+                        </div>
+                    </div>
+
+                    <!-- Worker Device -->
+                    <div class="worker-device">
+                        <div class="device-header">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Worker Device - Ahmad bin Ismail</span>
+                        </div>
+                        <div class="device-screen" id="workerScreen">
+                            <div class="app-status">
+                                <div class="status-indicator safe"></div>
+                                <span>Safe Zone</span>
+                            </div>
+                            <div class="qr-code">
+                                <div class="qr-placeholder">QR CODE</div>
+                            </div>
+                            <div class="safety-info">
+                                <p>Current Zone: Assembly Area</p>
+                                <p>PPE Status: All Compliant</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Supervisor Dashboard -->
+                    <div class="supervisor-dashboard">
+                        <div class="dashboard-header">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Supervisor Tactical Command</span>
+                        </div>
+                        <div class="dashboard-content" id="supervisorDashboard">
+                            <div class="alert-panel">
+                                <h4>Real-time Alerts</h4>
+                                <div class="alert-list" id="alertList">
+                                    <div class="no-alerts">No active alerts</div>
+                                </div>
+                            </div>
+                            <div class="worker-tracking">
+                                <h4>Worker Locations</h4>
+                                <div class="worker-list">
+                                    <div class="worker-item safe">
+                                        <i class="fas fa-hard-hat"></i>
+                                        <span>Ahmad bin Ismail</span>
+                                        <span class="location">Zone 1A</span>
+                                    </div>
+                                    <div class="worker-item safe">
+                                        <i class="fas fa-hard-hat"></i>
+                                        <span>Rajesh Kumar</span>
+                                        <span class="location">Zone 2B</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manager Dashboard -->
+                    <div class="manager-dashboard">
+                        <div class="dashboard-header">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Manager Financial Fortress</span>
+                        </div>
+                        <div class="dashboard-content" id="managerDashboard">
+                            <div class="roi-ticker">
+                                <h4>Total Savings</h4>
+                                <div class="savings-amount" id="savingsAmount">RM 140,000</div>
+                                <div class="savings-breakdown">
+                                    <span>LAD Avoided: RM 140,000</span>
+                                    <span>Incidents Prevented: 4</span>
+                                </div>
+                            </div>
+                            <div class="ncr-panel">
+                                <h4>Recent NCRs</h4>
+                                <div class="ncr-list" id="ncrList">
+                                    <div class="no-ncrs">No new NCRs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo Log -->
+            <section class="demo-log">
+                <div class="log-header">
+                    <h3><i class="fas fa-terminal"></i> Event Log</h3>
+                    <button class="btn btn-sm btn-secondary" id="clearLogBtn">Clear</button>
+                </div>
+                <div class="log-content" id="eventLog">
+                    <div class="log-entry info">
+                        <span class="timestamp">14:35:00</span>
+                        <span class="message">Demo system initialized</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/demo.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Fortress - Manager Interface</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/manager.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="managerApp">
+        <!-- Header -->
+        <header class="manager-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Financial Fortress</span>
+                    </div>
+                    <div class="project-info">
+                        <span class="project-name">TRX Tunneling Project</span>
+                        <span class="manager-name">Project Manager - Gamuda Engineering</span>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="roi-ticker">
+                        <span class="ticker-label">Total Savings:</span>
+                        <span class="ticker-amount" id="totalSavings">RM 140,000</span>
+                    </div>
+                    <button class="export-btn" id="exportBtn">
+                        <i class="fas fa-download"></i>
+                        Export Report
+                    </button>
+                    <button class="menu-btn" id="menuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="manager-main">
+            <!-- ROI Dashboard -->
+            <section class="roi-dashboard">
+                <div class="section-header">
+                    <h2><i class="fas fa-coins"></i> ROI & Financial Analytics</h2>
+                    <div class="date-range">
+                        <select id="dateRange">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="quarter">This Quarter</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="roi-metrics">
+                    <div class="metric-card primary">
+                        <div class="metric-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3>LAD Avoided</h3>
+                            <p class="metric-value" id="ladAvoided">RM 140,000</p>
+                            <span class="metric-change positive">+12.5%</span>
+                        </div>
+                        <div class="metric-details">
+                            <small>4 prevented shutdowns × RM 35,000</small>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card secondary">
+                        <div class="metric-icon">
+                            <i class="fas fa-shield-virus"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3>Insurance Rebate</h3>
+                            <p class="metric-value" id="insuranceRebate">RM 15,000</p>
+                            <span class="metric-change positive">92% Compliance</span>
+                        </div>
+                        <div class="metric-details">
+                            <small>15% of RM 100k premium</small>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card tertiary">
+                        <div class="metric-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3>ROI</h3>
+                            <p class="metric-value" id="roiValue">310%</p>
+                            <span class="metric-change positive">+45%</span>
+                        </div>
+                        <div class="metric-details">
+                            <small>Investment: RM 50,000</small>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card quaternary">
+                        <div class="metric-icon">
+                            <i class="fas fa-hard-hat"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3>Safety Incidents</h3>
+                            <p class="metric-value" id="incidentCount">2</p>
+                            <span class="metric-change negative">-60%</span>
+                        </div>
+                        <div class="metric-details">
+                            <small>Down from 5 last month</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Digital Twin Heatmap -->
+            <section class="digital-twin">
+                <div class="section-header">
+                    <h2><i class="fas fa-cube"></i> Digital Twin Risk Heatmap</h2>
+                    <div class="heatmap-controls">
+                        <button class="control-btn" id="rotate3dBtn">
+                            <i class="fas fa-sync-alt"></i> Rotate
+                        </button>
+                        <select id="heatmapLayer">
+                            <option value="risk">Risk Density</option>
+                            <option value="incidents">Incidents</option>
+                            <option value="compliance">Compliance</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="twin-container">
+                    <div class="twin-viewport" id="twinViewport">
+                        <div class="twin-building">
+                            <div class="floor floor-3" data-floor="3">
+                                <div class="zone zone-high-risk" data-zone="3a">
+                                    <span class="zone-label">Zone 3A</span>
+                                    <div class="risk-indicator high"></div>
+                                </div>
+                                <div class="zone zone-medium-risk" data-zone="3b">
+                                    <span class="zone-label">Zone 3B</span>
+                                    <div class="risk-indicator medium"></div>
+                                </div>
+                                <div class="zone zone-low-risk" data-zone="3c">
+                                    <span class="zone-label">Zone 3C</span>
+                                    <div class="risk-indicator low"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="floor floor-2" data-floor="2">
+                                <div class="zone zone-medium-risk" data-zone="2a">
+                                    <span class="zone-label">Zone 2A</span>
+                                    <div class="risk-indicator medium"></div>
+                                </div>
+                                <div class="zone zone-high-risk" data-zone="2b">
+                                    <span class="zone-label">Zone 2B</span>
+                                    <div class="risk-indicator high"></div>
+                                </div>
+                                <div class="zone zone-low-risk" data-zone="2c">
+                                    <span class="zone-label">Zone 2C</span>
+                                    <div class="risk-indicator low"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="floor floor-1" data-floor="1">
+                                <div class="zone zone-low-risk" data-zone="1a">
+                                    <span class="zone-label">Zone 1A</span>
+                                    <div class="risk-indicator low"></div>
+                                </div>
+                                <div class="zone zone-medium-risk" data-zone="1b">
+                                    <span class="zone-label">Zone 1B</span>
+                                    <div class="risk-indicator medium"></div>
+                                </div>
+                                <div class="zone zone-high-risk" data-zone="1c">
+                                    <span class="zone-label">Zone 1C</span>
+                                    <div class="risk-indicator high"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="twin-legend">
+                        <h4>Risk Level</h4>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="risk-sample high"></div>
+                                <span>High Risk</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="risk-sample medium"></div>
+                                <span>Medium Risk</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="risk-sample low"></div>
+                                <span>Low Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agentic Auditor -->
+            <section class="agentic-auditor">
+                <div class="section-header">
+                    <h2><i class="fas fa-robot"></i> Agentic Auditor</h2>
+                    <div class="auditor-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-file-alt"></i>
+                            <span id="ncrCount">12 NCRs</span>
+                        </span>
+                        <span class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="avgResolution">2.3 days avg</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="ncr-inbox">
+                    <div class="ncr-item critical" data-ncr="ncr001">
+                        <div class="ncr-header">
+                            <div class="ncr-id">NCR-001</div>
+                            <div class="ncr-priority critical">Critical</div>
+                            <div class="ncr-date">2024-12-18</div>
+                        </div>
+                        <div class="ncr-content">
+                            <h4>Falling Objects Hazard - Level 20</h4>
+                            <p>Worker detected without proper fall protection equipment at leading edge.</p>
+                            <div class="ncr-evidence">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 80 60'%3E%3Crect width='80' height='60' fill='%23333'/%3E%3Ctext x='40' y='35' text-anchor='middle' fill='%23666' font-size='10'%3EEvidence%3C/text%3E%3C/svg%3E" alt="Evidence">
+                                <span class="evidence-count">3 photos</span>
+                            </div>
+                            <div class="ncr-violation">
+                                <strong>OSHA 1994 Clause:</strong> Section 15(1) - Fall Protection
+                            </div>
+                        </div>
+                        <div class="ncr-actions">
+                            <button class="btn btn-sm btn-primary" onclick="financialFortress.authorizeNCR('ncr001')">
+                                <i class="fas fa-check"></i> Authorize
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="financialFortress.reviewNCR('ncr001')">
+                                <i class="fas fa-eye"></i> Review
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="ncr-item high" data-ncr="ncr002">
+                        <div class="ncr-header">
+                            <div class="ncr-id">NCR-002</div>
+                            <div class="ncr-priority high">High</div>
+                            <div class="ncr-date">2024-12-18</div>
+                        </div>
+                        <div class="ncr-content">
+                            <h4>Improper Scaffolding - Zone 2B</h4>
+                            <p>Scaffolding not properly secured and missing guardrails.</p>
+                            <div class="ncr-evidence">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 80 60'%3E%3Crect width='80' height='60' fill='%23333'/%3E%3Ctext x='40' y='35' text-anchor='middle' fill='%23666' font-size='10'%3EEvidence%3C/text%3E%3C/svg%3E" alt="Evidence">
+                                <span class="evidence-count">2 photos</span>
+                            </div>
+                            <div class="ncr-violation">
+                                <strong>OSHA 1994 Clause:</strong> Section 38(2) - Scaffolding Safety
+                            </div>
+                        </div>
+                        <div class="ncr-actions">
+                            <button class="btn btn-sm btn-primary" onclick="financialFortress.authorizeNCR('ncr002')">
+                                <i class="fas fa-check"></i> Authorize
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="financialFortress.reviewNCR('ncr002')">
+                                <i class="fas fa-eye"></i> Review
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="ncr-item medium" data-ncr="ncr003">
+                        <div class="ncr-header">
+                            <div class="ncr-id">NCR-003</div>
+                            <div class="ncr-priority medium">Medium</div>
+                            <div class="ncr-date">2024-12-17</div>
+                        </div>
+                        <div class="ncr-content">
+                            <h4>Housekeeping Violation - Zone 1A</h4>
+                            <p>Debris and materials not properly stored, creating trip hazards.</p>
+                            <div class="ncr-evidence">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 80 60'%3E%3Crect width='80' height='60' fill='%23333'/%3E%3Ctext x='40' y='35' text-anchor='middle' fill='%23666' font-size='10'%3EEvidence%3C/text%3E%3C/svg%3E" alt="Evidence">
+                                <span class="evidence-count">1 photo</span>
+                            </div>
+                            <div class="ncr-violation">
+                                <strong>OSHA 1994 Clause:</strong> Section 15(2) - Workplace Housekeeping
+                            </div>
+                        </div>
+                        <div class="ncr-actions">
+                            <button class="btn btn-sm btn-success" disabled>
+                                <i class="fas fa-check"></i> Authorized
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="financialFortress.reviewNCR('ncr003')">
+                                <i class="fas fa-eye"></i> Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compliance Analytics -->
+            <section class="compliance-analytics">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-pie"></i> Compliance Analytics</h2>
+                    <div class="analytics-controls">
+                        <button class="control-btn" id="refreshAnalyticsBtn">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid">
+                    <div class="chart-container">
+                        <h3>Safety Compliance Trend</h3>
+                        <div class="chart-placeholder" id="complianceTrendChart">
+                            <canvas id="complianceCanvas" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3>Incident Distribution</h3>
+                        <div class="chart-placeholder" id="incidentChart">
+                            <canvas id="incidentCanvas" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3>Cost Avoidance Breakdown</h3>
+                        <div class="cost-breakdown" id="costBreakdown">
+                            <div class="cost-item">
+                                <div class="cost-label">LAD Avoidance</div>
+                                <div class="cost-bar">
+                                    <div class="cost-fill" style="width: 70%; background: var(--status-green);"></div>
+                                </div>
+                                <div class="cost-value">RM 140,000</div>
+                            </div>
+                            <div class="cost-item">
+                                <div class="cost-label">Insurance Rebate</div>
+                                <div class="cost-bar">
+                                    <div class="cost-fill" style="width: 15%; background: var(--madani-accent);"></div>
+                                </div>
+                                <div class="cost-value">RM 15,000</div>
+                            </div>
+                            <div class="cost-item">
+                                <div class="cost-label">Productivity Gain</div>
+                                <div class="cost-bar">
+                                    <div class="cost-fill" style="width: 10%; background: var(--status-blue);"></div>
+                                </div>
+                                <div class="cost-value">RM 20,000</div>
+                            </div>
+                            <div class="cost-item">
+                                <div class="cost-label">Legal Cost Avoidance</div>
+                                <div class="cost-bar">
+                                    <div class="cost-fill" style="width: 5%; background: var(--status-amber);"></div>
+                                </div>
+                                <div class="cost-value">RM 10,000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- NCR Review Modal -->
+        <div class="modal-overlay" id="ncrModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-file-contract"></i> NCR Review</h3>
+                    <button class="close-modal" id="closeNcrModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="ncr-details" id="ncrDetails">
+                        <!-- NCR details will be populated here -->
+                    </div>
+                    
+                    <div class="ncr-actions-modal">
+                        <button class="btn btn-secondary" id="rejectNcrBtn">
+                            <i class="fas fa-times"></i> Reject NCR
+                        </button>
+                        <button class="btn btn-warning" id="requestMoreInfoBtn">
+                            <i class="fas fa-question"></i> Request More Info
+                        </button>
+                        <button class="btn btn-success" id="authorizeNcrBtn">
+                            <i class="fas fa-check"></i> Authorize Submission
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="side-menu" id="sideMenu">
+            <div class="menu-header">
+                <button class="close-menu" id="closeMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h3>Manager Menu</h3>
+            </div>
+            <ul class="menu-list">
+                <li><a href="#" class="menu-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-coins"></i> Financial Analytics</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-cube"></i> Digital Twin</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-file-contract"></i> NCR Management</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-chart-pie"></i> Reports</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" class="menu-item"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/manager.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

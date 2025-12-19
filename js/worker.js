@@ -16,7 +16,8 @@ class GuardianHub {
                 gloves: true,
                 harness: false
             },
-            language: 'ms'
+            language: 'ms',
+            motherTongue: 'ms'
         };
 
         this.safetyZones = [
@@ -34,6 +35,7 @@ class GuardianHub {
     }
 
     init() {
+        this.loadWorkerLanguagePreference();
         this.setupEventListeners();
         this.generateQRCode();
         this.startMonitoring();
@@ -43,6 +45,7 @@ class GuardianHub {
         this.setupHapticFeedback();
         
         console.log('🛡️ Guardian Hub initialized for worker:', this.workerData.name);
+        console.log('🌏 Worker language preference:', this.workerData.motherTongue);
     }
 
     setupEventListeners() {
@@ -194,9 +197,11 @@ class GuardianHub {
 
         // Trigger alerts if too close to danger
         if (distanceToDanger < dangerZone.radius) {
-            this.triggerProximityAlert('danger', 'CRANE ZONE', 'Bahaya! Keluar dari kawasan kren!');
+            const alertMessage = this.getAlertMessage('danger');
+            this.triggerProximityAlert('danger', 'CRANE ZONE', alertMessage);
         } else if (distanceToCaution < cautionZone.radius) {
-            this.triggerProximityAlert('caution', 'CAUTION AREA', 'Awasan berhati-hati. Pastikan PPE lengkap.');
+            const alertMessage = this.getAlertMessage('caution');
+            this.triggerProximityAlert('caution', 'CAUTION AREA', alertMessage);
         } else {
             this.clearProximityAlert();
         }
@@ -252,7 +257,7 @@ class GuardianHub {
         this.alerts.push(alert);
         this.showAlert(alert);
         this.triggerHapticFeedback(level);
-        this.playAlertSound(level);
+        // Voice alert is now played in playAlertSound method with proper language
 
         // Update status ring
         const statusRing = document.getElementById('statusRing');
@@ -351,20 +356,84 @@ class GuardianHub {
         // In a real implementation, this would play audio files
         console.log(`🔊 Playing ${level} level alert sound`);
         
-        // Simulate voice alert in worker's language
-        if (level === 'danger') {
-            this.speakAlert('Bahaya! Keluar dari kawasan kren segera!');
-        }
+        // Get alert message in worker's mother tongue
+        const alertMessage = this.getAlertMessage(level);
+        this.speakAlert(alertMessage);
+    }
+
+    getAlertMessage(level) {
+        const messages = {
+            danger: {
+                en: 'Danger! Exit the crane area immediately!',
+                ms: 'Bahaya! Keluar dari kawasan kren segera!',
+                zh: '危险！立即离开起重机区域！',
+                ta: 'ஆபத்து! உடனடியாக கிரேன் பகுதியை விட்டு வெளியேறுங்கள்!',
+                bn: 'বিপদ! অবিলম্বে ক্রেন এলাকা ত্যাগ করুন!'
+            },
+            caution: {
+                en: 'Warning! You are entering a caution zone. Wear proper PPE.',
+                ms: 'Amaran! Anda memasuki kawasan berhati-hati. Pakai PPE yang betul.',
+                zh: '警告！您正在进入警戒区域。请穿戴适当的个人防护装备。',
+                ta: 'எச்சரிக்கை! நீங்கள் ஒரு எச்சரிக்கை மண்டலத்திற்குள் நுழைகிறீர்கள். சரியான PPE அணியவும்.',
+                bn: 'সতর্কতা! আপনি একটি সতর্কতা অঞ্চলে প্রবেশ করছেন। সঠিক PPE পরিধান করুন।'
+            },
+            ppe_violation: {
+                en: 'PPE violation detected! Please wear your safety equipment.',
+                ms: 'Pelanggaran PPE dikesan! Sila pakai peralatan keselamatan anda.',
+                zh: '检测到个人防护装备违规！请穿戴您的安全设备。',
+                ta: 'PPE மீறல் கண்டறியப்பட்டது! தயவுசெய்து உங்கள் பாதுகாப்பு உபகரணங்களை அணியவும்.',
+                bn: 'PPE লঙ্ঘন সনাক্ত হয়েছে! অনুগ্রহ করে আপনার সুরক্ষা সরঞ্জাম পরিধান করুন।'
+            },
+            emergency: {
+                en: 'Emergency! All personnel proceed to assembly point immediately!',
+                ms: 'Kecemasan! Semua kakitangan pergi ke titik perhimpunan dengan segera!',
+                zh: '紧急情况！所有人员立即前往集合点！',
+                ta: 'அவசரநிலை! அனைத்து ஊழியர்களும் உடனடியாக கூட்ட புள்ளிக்குச் செல்லுங்கள்!',
+                bn: 'জরুরি অবস্থা! সমস্ত কর্মী অবিলম্বে সমাবেশ স্থলে যান!'
+            }
+        };
+
+        const levelMessages = messages[level] || messages.danger;
+        return levelMessages[this.workerData.motherTongue] || levelMessages['en'];
     }
 
     speakAlert(message) {
         if ('speechSynthesis' in window) {
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+            
             const utterance = new SpeechSynthesisUtterance(message);
-            utterance.lang = 'ms-MY'; // Malay
+            
+            // Set language based on worker's mother tongue
+            const langMap = {
+                en: 'en-US',
+                ms: 'ms-MY',
+                zh: 'zh-CN',
+                ta: 'ta-IN',
+                bn: 'bn-IN'
+            };
+            
+            utterance.lang = langMap[this.workerData.motherTongue] || 'ms-MY';
             utterance.rate = 1.2;
             utterance.pitch = 1.5;
             utterance.volume = 1.0;
+            
+            // Add event listeners for better control
+            utterance.onstart = () => {
+                console.log(`🔊 Speaking alert in ${this.workerData.motherTongue}:`, message);
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('❌ Speech synthesis error:', event);
+            };
+            
+            utterance.onend = () => {
+                console.log('✅ Alert speech completed');
+            };
+            
             speechSynthesis.speak(utterance);
+        } else {
+            console.warn('⚠️ Speech synthesis not supported in this browser');
         }
     }
 
@@ -407,14 +476,46 @@ class GuardianHub {
 
     triggerPPEAlert(violations) {
         const violationMessages = {
-            hardHat: 'Hard hat required',
-            safetyVest: 'Safety vest required',
-            safetyBoots: 'Safety boots required',
-            gloves: 'Gloves required',
-            harness: 'Harness required in this area'
+            en: {
+                hardHat: 'Hard hat required',
+                safetyVest: 'Safety vest required',
+                safetyBoots: 'Safety boots required',
+                gloves: 'Gloves required',
+                harness: 'Harness required in this area'
+            },
+            ms: {
+                hardHat: 'Topi keselamatan diperlukan',
+                safetyVest: 'Vest keselamatan diperlukan',
+                safetyBoots: 'But keselamatan diperlukan',
+                gloves: 'Sarung tangan diperlukan',
+                harness: 'Harness diperlukan di kawasan ini'
+            },
+            zh: {
+                hardHat: '需要安全帽',
+                safetyVest: '需要安全背心',
+                safetyBoots: '需要安全靴',
+                gloves: '需要手套',
+                harness: '此区域需要安全带'
+            },
+            ta: {
+                hardHat: 'பாதுகாப்பு தொப்பி தேவை',
+                safetyVest: 'பாதுகாப்பு சட்டை தேவை',
+                safetyBoots: 'பாதுகாப்பு காலணி தேவை',
+                gloves: 'கையுறைகள் தேவை',
+                harness: 'இந்த பகுதியில் ஹார்னஸ் தேவை'
+            },
+            bn: {
+                hardHat: 'হার্ড হ্যাট প্রয়োজন',
+                safetyVest: 'নিরাপত্তা ভেস্ট প্রয়োজন',
+                safetyBoots: 'নিরাপত্তা বুট প্রয়োজন',
+                gloves: 'গ্লাভস প্রয়োজন',
+                harness: 'এই এলাকায় হারনেস প্রয়োজন'
+            }
         };
 
-        const message = violations.map(v => violationMessages[v]).join(', ');
+        const lang = this.workerData.motherTongue;
+        const messages = violationMessages[lang] || violationMessages['en'];
+        const message = violations.map(v => messages[v]).join(', ');
         
         const alert = {
             id: Date.now(),
@@ -426,6 +527,9 @@ class GuardianHub {
 
         this.alerts.push(alert);
         this.showAlert(alert);
+        
+        // Also speak the PPE violation alert
+        this.speakAlert(this.getAlertMessage('ppe_violation'));
     }
 
     updateTime() {
@@ -457,6 +561,24 @@ class GuardianHub {
     loadWorkerProfile() {
         // Load worker profile data
         console.log('👷 Worker profile loaded:', this.workerData);
+    }
+
+    loadWorkerLanguagePreference() {
+        // Load language preference from localStorage (set during registration)
+        const storedLanguage = localStorage.getItem('umsic_worker_language');
+        if (storedLanguage) {
+            try {
+                const languageData = JSON.parse(storedLanguage);
+                this.workerData.motherTongue = languageData.motherTongue || 'ms';
+                this.workerData.language = languageData.language || 'ms';
+                console.log('🌏 Loaded worker language preference:', this.workerData.motherTongue);
+            } catch (error) {
+                console.error('Error loading language preference:', error);
+                // Fallback to default
+                this.workerData.motherTongue = 'ms';
+                this.workerData.language = 'ms';
+            }
+        }
     }
 
     initializeProximityMonitoring() {
@@ -569,8 +691,20 @@ class GuardianHub {
         // Send emergency alert to all systems
         this.sendEmergencyAlert(emergency);
         
+        // Speak emergency alert in worker's language
+        this.speakAlert(this.getAlertMessage('emergency'));
+        
         // Show emergency confirmation
-        alert('EMERGENCY ALERT SENT! All supervisors and emergency services have been notified.');
+        const emergencyMessages = {
+            en: 'EMERGENCY ALERT SENT! All supervisors and emergency services have been notified.',
+            ms: 'AMARAN KECEMASAN DIHANTAR! Semua penyelia dan perkhidmatan kecemasan telah dimaklumkan.',
+            zh: '紧急警报已发送！所有主管和紧急服务部门已收到通知。',
+            ta: 'அவசர எச்சரிக்கை அனுப்பப்பட்டது! அனைத்து மேற்பார்வையாளர்கள் மற்றும் அவசர சேவைகளுக்கும் தெரிவிக்கப்பட்டுள்ளது.',
+            bn: 'জরুরি সতর্কতা পাঠানো হয়েছে! সমস্ত সুপারভাইজার এবং জরুরি পরিষেবাগুলিকে অবহিত করা হয়েছে।'
+        };
+        
+        const message = emergencyMessages[this.workerData.motherTongue] || emergencyMessages['en'];
+        alert(message);
     }
 
     // Communication Methods

@@ -269,7 +269,7 @@ POST /api/alerts/broadcast
 - **Alert Accuracy**: 98% true positive rate
 - **Response Time**: Average 45 seconds from detection to resolution
 
-## 🌍 Multi-Language Support
+## 🌍 Multi-Language Support & Mother Tongue Detection
 
 ### Supported Languages
 
@@ -279,12 +279,63 @@ POST /api/alerts/broadcast
 4. **বাংলা (Bengali)** - Bangladeshi worker community
 5. **தமிழ் (Tamil)** - Indian worker community
 
-### Implementation
+### 🆕 Mother Tongue Detection Feature
 
-- Language detection during onboarding
-- ILMU AI voice synthesis for alerts
-- Cultural context adaptation
-- RTL support for future Arabic implementation
+**Overview**: The system now automatically detects and stores each worker's mother tongue during registration, enabling personalized voice alerts in their preferred language.
+
+#### Key Features
+
+- **Automatic Language Detection**: Interactive language selection during worker onboarding
+- **Voice Alert Personalization**: All safety alerts are delivered in the worker's mother tongue
+- **Real-time Speech Synthesis**: Web Speech API integration for instant audio alerts
+- **Cultural Context**: Language-specific safety messages that resonate with diverse worker communities
+- **Persistent Preferences**: Language settings are stored and applied across all safety interactions
+
+#### Implementation Details
+
+**Registration Process**:
+1. Worker selects their preferred language from visual language cards
+2. System stores the preference in local storage
+3. Voice synthesis is tested to confirm compatibility
+4. Language preference is carried forward to all safety alerts
+
+**Supported Alert Types**:
+- **Danger Alerts**: Immediate evacuation warnings
+- **Caution Alerts**: Zone entry warnings
+- **PPE Violations**: Equipment compliance reminders
+- **Emergency Alerts**: Site-wide emergency notifications
+
+**Technical Implementation**:
+- Language detection during onboarding with visual feedback
+- ILMU AI voice synthesis for alerts using Web Speech API
+- Cultural context adaptation for each language
+- Fallback to English if preferred language is unavailable
+- Real-time language switching capability
+
+#### Voice Alert Examples
+
+| Alert Type | English | Bahasa Melayu | 中文 | தமிழ் | বাংলা |
+|------------|---------|---------------|------|--------|--------|
+| Danger | "Danger! Exit the crane area immediately!" | "Bahaya! Keluar dari kawasan kren segera!" | "危险！立即离开起重机区域！" | "ஆபத்து! உடனடியாக கிரேன் பகுதியை விட்டு வெளியேறுங்கள்!" | "বিপদ! অবিলম্বে ক্রেন এলাকা ত্যাগ করুন!" |
+| PPE Violation | "PPE violation detected! Please wear your safety equipment." | "Pelanggaran PPE dikesan! Sila pakai peralatan keselamatan anda." | "检测到个人防护装备违规！请穿戴您的安全设备。" | "PPE மீறல் கண்டறியப்பட்டது! தயவுசெய்து உங்கள் பாதுகாப்பு உபகரணங்களை அணியவும்." | "PPE লঙ্ঘন সনাক্ত হয়েছে! অনুগ্রহ করে আপনার সুরক্ষা সরঞ্জাম পরিধান করুন।" |
+| Emergency | "Emergency! All personnel proceed to assembly point immediately!" | "Kecemasan! Semua kakitangan pergi ke titik perhimpunan dengan segera!" | "紧急情况！所有人员立即前往集合点！" | "அவசரநிலை! அனைத்து ஊழியர்களும் உடனடியாக கூட்ட புள்ளிக்குச் செல்லுங்கள்!" | "জরুরি অবস্থা! সমস্ত কর্মী অবিলম্বে সমাবেশ স্থলে যান!" |
+
+#### Testing
+
+A comprehensive test page is available at `multilingual-test.html` to demonstrate and verify the multilingual voice alert functionality:
+
+- **Language Selection**: Test all supported languages
+- **Alert Types**: Test different safety alert categories
+- **Voice Synthesis**: Verify speech synthesis quality and accuracy
+- **Real-time Feedback**: Monitor system status and performance
+
+#### Benefits
+
+- **Improved Safety Compliance**: Workers understand alerts better in their native language
+- **Faster Response Times**: Clear, language-appropriate instructions reduce confusion
+- **Inclusive Workplace**: Supports Malaysia's diverse construction workforce
+- **Reduced Accidents**: Better comprehension leads to improved safety outcomes
+- **Cultural Sensitivity**: Respects and accommodates worker diversity
 
 ## 🚀 Future Enhancements
 

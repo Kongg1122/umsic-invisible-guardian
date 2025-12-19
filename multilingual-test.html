@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMSIC Multilingual Voice Alert Test</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/gateway.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--madani-primary) 0%, var(--madani-dark) 100%);
+            min-height: 100vh;
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--spacing-8);
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: var(--spacing-8);
+        }
+        
+        .test-header h1 {
+            font-size: var(--font-size-3xl);
+            color: var(--madani-accent);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-6);
+            margin-bottom: var(--spacing-6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .test-section h2 {
+            color: var(--madani-accent);
+            margin-bottom: var(--spacing-4);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+        }
+        
+        .language-selector-test {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-3);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            color: var(--white);
+            padding: var(--spacing-3);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            text-align: center;
+        }
+        
+        .lang-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: var(--madani-accent);
+            transform: translateY(-2px);
+        }
+        
+        .lang-btn.active {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: var(--madani-accent);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .lang-btn .flag {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .alert-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-3);
+        }
+        
+        .alert-btn {
+            background: var(--status-red);
+            color: var(--white);
+            border: none;
+            padding: var(--spacing-4);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-2);
+        }
+        
+        .alert-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .alert-btn.danger { background: var(--status-red); }
+        .alert-btn.caution { background: var(--status-amber); }
+        .alert-btn.ppe { background: var(--status-blue); }
+        .alert-btn.emergency { background: #8B0000; }
+        
+        .alert-btn:disabled {
+            background: var(--gray-500);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-4);
+            margin-top: var(--spacing-4);
+            font-family: 'Courier New', monospace;
+            font-size: var(--font-size-sm);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .status-line {
+            margin-bottom: var(--spacing-2);
+            padding: var(--spacing-2);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+        }
+        
+        .status-line.success { border-left: 3px solid var(--status-green); }
+        .status-line.error { border-left: 3px solid var(--status-red); }
+        .status-line.info { border-left: 3px solid var(--status-blue); }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <header class="test-header">
+            <h1><i class="fas fa-language"></i> UMSIC Multilingual Voice Alert Test</h1>
+            <p>Test the mother tongue detection and multilingual safety alert system</p>
+        </header>
+
+        <!-- Language Selection Test -->
+        <section class="test-section">
+            <h2><i class="fas fa-globe"></i> Step 1: Select Worker's Mother Tongue</h2>
+            <p>Choose the language that the worker prefers for safety alerts:</p>
+            
+            <div class="language-selector-test">
+                <button class="lang-btn active" data-lang="ms">
+                    <div class="flag">🇲🇾</div>
+                    <strong>Bahasa Melayu</strong>
+                    <small>Malay</small>
+                </button>
+                <button class="lang-btn" data-lang="en">
+                    <div class="flag">🇬🇧</div>
+                    <strong>English</strong>
+                    <small>English</small>
+                </button>
+                <button class="lang-btn" data-lang="zh">
+                    <div class="flag">🇨🇳</div>
+                    <strong>中文</strong>
+                    <small>Mandarin</small>
+                </button>
+                <button class="lang-btn" data-lang="ta">
+                    <div class="flag">🇱🇰</div>
+                    <strong>தமிழ்</strong>
+                    <small>Tamil</small>
+                </button>
+                <button class="lang-btn" data-lang="bn">
+                    <div class="flag">🇧🇩</div>
+                    <strong>বাংলা</strong>
+                    <small>Bengali</small>
+                </button>
+            </div>
+        </section>
+
+        <!-- Alert Testing -->
+        <section class="test-section">
+            <h2><i class="fas fa-bell"></i> Step 2: Test Safety Alerts</h2>
+            <p>Click the buttons below to test different types of safety alerts in the selected language:</p>
+            
+            <div class="alert-buttons">
+                <button class="alert-btn danger" data-alert="danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Danger Alert
+                </button>
+                <button class="alert-btn caution" data-alert="caution">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Caution Alert
+                </button>
+                <button class="alert-btn ppe" data-alert="ppe_violation">
+                    <i class="fas fa-hard-hat"></i>
+                    PPE Violation
+                </button>
+                <button class="alert-btn emergency" data-alert="emergency">
+                    <i class="fas fa-ambulance"></i>
+                    Emergency
+                </button>
+            </div>
+        </section>
+
+        <!-- Status Display -->
+        <section class="test-section">
+            <h2><i class="fas fa-terminal"></i> System Status</h2>
+            <div class="status-display" id="statusDisplay">
+                <div class="status-line info">🔧 System initialized. Ready for testing.</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        class MultilingualAlertTester {
+            constructor() {
+                this.currentLanguage = 'ms';
+                this.alertMessages = {
+                    danger: {
+                        en: 'Danger! Exit the crane area immediately!',
+                        ms: 'Bahaya! Keluar dari kawasan kren segera!',
+                        zh: '危险！立即离开起重机区域！',
+                        ta: 'ஆபத்து! உடனடியாக கிரேன் பகுதியை விட்டு வெளியேறுங்கள்!',
+                        bn: 'বিপদ! অবিলম্বে ক্রেন এলাকা ত্যাগ করুন!'
+                    },
+                    caution: {
+                        en: 'Warning! You are entering a caution zone. Wear proper PPE.',
+                        ms: 'Amaran! Anda memasuki kawasan berhati-hati. Pakai PPE yang betul.',
+                        zh: '警告！您正在进入警戒区域。请穿戴适当的个人防护装备。',
+                        ta: 'எச்சரிக்கை! நீங்கள் ஒரு எச்சரிக்கை மண்டலத்திற்குள் நுழைகிறீர்கள். சரியான PPE அணியவும்.',
+                        bn: 'সতর্কতা! আপনি একটি সতর্কতা অঞ্চলে প্রবেশ করছেন। সঠিক PPE পরিধান করুন।'
+                    },
+                    ppe_violation: {
+                        en: 'PPE violation detected! Please wear your safety equipment.',
+                        ms: 'Pelanggaran PPE dikesan! Sila pakai peralatan keselamatan anda.',
+                        zh: '检测到个人防护装备违规！请穿戴您的安全设备。',
+                        ta: 'PPE மீறல் கண்டறியப்பட்டது! தயவுசெய்து உங்கள் பாதுகாப்பு உபகரணங்களை அணியவும்.',
+                        bn: 'PPE লঙ্ঘন সনাক্ত হয়েছে! অনুগ্রহ করে আপনার সুরক্ষা সরঞ্জাম পরিধান করুন।'
+                    },
+                    emergency: {
+                        en: 'Emergency! All personnel proceed to assembly point immediately!',
+                        ms: 'Kecemasan! Semua kakitangan pergi ke titik perhimpunan dengan segera!',
+                        zh: '紧急情况！所有人员立即前往集合点！',
+                        ta: 'அவசரநிலை! அனைத்து ஊழியர்களும் உடனடியாக கூட்ட புள்ளிக்குச் செல்லுங்கள்!',
+                        bn: 'জরুরি অবস্থা! সমস্ত কর্মী অবিলম্বে সমাবেশ স্থলে যান!'
+                    }
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.addStatus('info', '🌏 Multilingual Alert Tester initialized');
+                this.checkSpeechSupport();
+            }
+            
+            setupEventListeners() {
+                // Language selection
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.selectLanguage(e.currentTarget.dataset.lang);
+                    });
+                });
+                
+                // Alert buttons
+                document.querySelectorAll('.alert-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.testAlert(e.currentTarget.dataset.alert);
+                    });
+                });
+            }
+            
+            selectLanguage(lang) {
+                this.currentLanguage = lang;
+                
+                // Update UI
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[data-lang="${lang}"]`).classList.add('active');
+                
+                this.addStatus('info', `🌏 Language changed to: ${this.getLanguageName(lang)}`);
+                
+                // Store preference (simulating worker registration)
+                localStorage.setItem('umsic_worker_language', JSON.stringify({
+                    motherTongue: lang,
+                    language: lang,
+                    registrationTime: new Date().toISOString()
+                }));
+            }
+            
+            getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    ms: 'Bahasa Melayu',
+                    zh: '中文 (Mandarin)',
+                    ta: 'தமிழ் (Tamil)',
+                    bn: 'বাংলা (Bengali)'
+                };
+                return names[lang] || lang;
+            }
+            
+            testAlert(alertType) {
+                const message = this.alertMessages[alertType][this.currentLanguage];
+                const button = document.querySelector(`[data-alert="${alertType}"]`);
+                
+                // Disable button during playback
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Speaking...';
+                
+                this.addStatus('info', `🔊 Testing ${alertType} alert in ${this.getLanguageName(this.currentLanguage)}`);
+                this.addStatus('info', `📝 Message: "${message}"`);
+                
+                this.speakAlert(message)
+                    .then(() => {
+                        this.addStatus('success', '✅ Alert spoken successfully');
+                    })
+                    .catch((error) => {
+                        this.addStatus('error', `❌ Speech synthesis failed: ${error.message}`);
+                    })
+                    .finally(() => {
+                        // Re-enable button
+                        button.disabled = false;
+                        button.innerHTML = button.getAttribute('data-original-html') || button.innerHTML;
+                        
+                        // Store original HTML if not already stored
+                        if (!button.getAttribute('data-original-html')) {
+                            button.setAttribute('data-original-html', button.innerHTML);
+                        }
+                    });
+            }
+            
+            speakAlert(message) {
+                return new Promise((resolve, reject) => {
+                    if ('speechSynthesis' in window) {
+                        // Cancel any ongoing speech
+                        window.speechSynthesis.cancel();
+                        
+                        const utterance = new SpeechSynthesisUtterance(message);
+                        
+                        // Set language based on selection
+                        const langMap = {
+                            en: 'en-US',
+                            ms: 'ms-MY',
+                            zh: 'zh-CN',
+                            ta: 'ta-IN',
+                            bn: 'bn-IN'
+                        };
+                        
+                        utterance.lang = langMap[this.currentLanguage] || 'en-US';
+                        utterance.rate = 1.2;
+                        utterance.pitch = 1.5;
+                        utterance.volume = 1.0;
+                        
+                        utterance.onstart = () => {
+                            this.addStatus('info', `🎤 Speaking in ${utterance.lang}...`);
+                        };
+                        
+                        utterance.onend = () => {
+                            this.addStatus('success', '🔇 Speech completed');
+                            resolve();
+                        };
+                        
+                        utterance.onerror = (event) => {
+                            this.addStatus('error', `❌ Speech error: ${event.error}`);
+                            reject(new Error(event.error));
+                        };
+                        
+                        window.speechSynthesis.speak(utterance);
+                    } else {
+                        reject(new Error('Speech synthesis not supported'));
+                    }
+                });
+            }
+            
+            checkSpeechSupport() {
+                if ('speechSynthesis' in window) {
+                    this.addStatus('success', '✅ Speech synthesis is supported in this browser');
+                    
+                    // Get available voices
+                    const voices = window.speechSynthesis.getVoices();
+                    if (voices.length === 0) {
+                        // Some browsers need to load voices asynchronously
+                        window.speechSynthesis.onvoiceschanged = () => {
+                            const loadedVoices = window.speechSynthesis.getVoices();
+                            this.addStatus('info', `🎤 ${loadedVoices.length} voices available`);
+                        };
+                    } else {
+                        this.addStatus('info', `🎤 ${voices.length} voices available`);
+                    }
+                } else {
+                    this.addStatus('error', '❌ Speech synthesis is not supported in this browser');
+                }
+            }
+            
+            addStatus(type, message) {
+                const statusDisplay = document.getElementById('statusDisplay');
+                const statusLine = document.createElement('div');
+                statusLine.className = `status-line ${type}`;
+                statusLine.innerHTML = `<small>${new Date().toLocaleTimeString()}</small> ${message}`;
+                
+                statusDisplay.appendChild(statusLine);
+                statusDisplay.scrollTop = statusDisplay.scrollHeight;
+                
+                // Limit to 20 messages
+                while (statusDisplay.children.length > 20) {
+                    statusDisplay.removeChild(statusDisplay.firstChild);
+                }
+            }
+        }
+        
+        // Initialize the tester when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.multilingualTester = new MultilingualAlertTester();
+        });
+    </script>
+</body>
+</html>

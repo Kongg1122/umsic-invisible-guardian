@@ -154,6 +154,80 @@
                     <div class="cultural-sync">
                         <h3>Cultural Sync</h3>
                         <p id="greetingMessage">Welcome! ILMU will guide you in your preferred language.</p>
+                        
+                        <div class="mother-tongue-detection">
+                            <h4><i class="fas fa-language"></i> Mother Tongue Detection</h4>
+                            <p>Select your preferred language for voice alerts and instructions:</p>
+                            
+                            <div class="language-options">
+                                <div class="lang-option-card" data-lang="en">
+                                    <div class="lang-flag">🇬🇧</div>
+                                    <div class="lang-info">
+                                        <strong>English</strong>
+                                        <span>English</span>
+                                    </div>
+                                    <div class="lang-radio">
+                                        <input type="radio" name="motherTongue" value="en" id="lang-en">
+                                        <label for="lang-en"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="lang-option-card" data-lang="ms">
+                                    <div class="lang-flag">🇲🇾</div>
+                                    <div class="lang-info">
+                                        <strong>Bahasa Melayu</strong>
+                                        <span>Malay</span>
+                                    </div>
+                                    <div class="lang-radio">
+                                        <input type="radio" name="motherTongue" value="ms" id="lang-ms" checked>
+                                        <label for="lang-ms"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="lang-option-card" data-lang="zh">
+                                    <div class="lang-flag">🇨🇳</div>
+                                    <div class="lang-info">
+                                        <strong>中文</strong>
+                                        <span>Mandarin</span>
+                                    </div>
+                                    <div class="lang-radio">
+                                        <input type="radio" name="motherTongue" value="zh" id="lang-zh">
+                                        <label for="lang-zh"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="lang-option-card" data-lang="ta">
+                                    <div class="lang-flag">🇱🇰</div>
+                                    <div class="lang-info">
+                                        <strong>தமிழ்</strong>
+                                        <span>Tamil</span>
+                                    </div>
+                                    <div class="lang-radio">
+                                        <input type="radio" name="motherTongue" value="ta" id="lang-ta">
+                                        <label for="lang-ta"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="lang-option-card" data-lang="bn">
+                                    <div class="lang-flag">🇧🇩</div>
+                                    <div class="lang-info">
+                                        <strong>বাংলা</strong>
+                                        <span>Bengali</span>
+                                    </div>
+                                    <div class="lang-radio">
+                                        <input type="radio" name="motherTongue" value="bn" id="lang-bn">
+                                        <label for="lang-bn"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="voice-test-section">
+                                <button class="btn btn-secondary" id="testVoiceBtn">
+                                    <i class="fas fa-volume-up"></i> Test Voice Alert
+                                </button>
+                                <p class="test-feedback" id="voiceTestFeedback"></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

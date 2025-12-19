@@ -5,6 +5,7 @@ class GatewayPortal {
     constructor() {
         this.currentLanguage = 'en';
         this.selectedRole = null;
+        this.selectedMotherTongue = 'ms'; // Default to Malay
         this.translations = {
             en: {
                 welcomeTitle: 'Welcome to Sovereign Entry',
@@ -116,6 +117,7 @@ class GatewayPortal {
 
         // Registration forms
         this.setupRegistrationForms();
+        this.setupMotherTongueDetection();
     }
 
     setupRegistrationForms() {
@@ -148,6 +150,147 @@ class GatewayPortal {
                 this.handleManagerRegistration(e);
             });
         }
+    }
+
+    setupMotherTongueDetection() {
+        // Language option cards
+        document.querySelectorAll('.lang-option-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const lang = e.currentTarget.dataset.lang;
+                this.selectMotherTongue(lang);
+            });
+        });
+
+        // Radio buttons
+        document.querySelectorAll('input[name="motherTongue"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                this.selectMotherTongue(e.target.value);
+            });
+        });
+
+        // Test voice button
+        const testVoiceBtn = document.getElementById('testVoiceBtn');
+        if (testVoiceBtn) {
+            testVoiceBtn.addEventListener('click', () => {
+                this.testVoiceAlert();
+            });
+        }
+    }
+
+    selectMotherTongue(lang) {
+        this.selectedMotherTongue = lang;
+        
+        // Update radio button
+        document.getElementById(`lang-${lang}`).checked = true;
+        
+        // Update card selection
+        document.querySelectorAll('.lang-option-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelector(`[data-lang="${lang}"]`).classList.add('selected');
+        
+        // Update greeting message
+        this.updateGreetingForLanguage(lang);
+        
+        console.log(`Mother tongue selected: ${lang}`);
+    }
+
+    updateGreetingForLanguage(lang) {
+        const greetingElement = document.getElementById('greetingMessage');
+        if (greetingElement) {
+            const greetings = {
+                en: 'Perfect! I will alert you in English for your safety.',
+                ms: 'Sempurna! Saya akan memberi amaran kepada anda dalam Bahasa Melayu untuk keselamatan anda.',
+                zh: '完美！我将用中文为您发出安全警报。',
+                ta: 'சரியானது! உங்கள் பாதுகாப்பிற்காக நான் தமிழில் எச்சரிக்கை வழங்குவேன்.',
+                bn: 'সম্পূর্ণ! আমি আপনার নিরাপত্তার জন্য বাংলায় সতর্কতা জারি করব।'
+            };
+            
+            greetingElement.textContent = greetings[lang];
+            
+            // Add animation
+            greetingElement.style.opacity = '0';
+            setTimeout(() => {
+                greetingElement.style.transition = 'opacity 0.5s ease-in';
+                greetingElement.style.opacity = '1';
+            }, 100);
+        }
+    }
+
+    testVoiceAlert() {
+        const testBtn = document.getElementById('testVoiceBtn');
+        const feedback = document.getElementById('voiceTestFeedback');
+        
+        if (!testBtn || !feedback) return;
+        
+        // Disable button and show loading
+        testBtn.disabled = true;
+        testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+        feedback.className = 'test-feedback';
+        
+        // Test alert messages in different languages
+        const testMessages = {
+            en: 'This is a test safety alert. Please acknowledge.',
+            ms: 'Ini adalah ujian amaran keselamatan. Sila maklum.',
+            zh: '这是安全警报测试。请确认。',
+            ta: 'இது ஒரு பாதுகாப்பு எச்சரிக்கை சோதனை. தயவுசெய்து ஒப்புக்கொள்ளுங்கள்.',
+            bn: 'এটি একটি পরীক্ষামূলক নিরাপত্তা সতর্কতা। অনুগ্রহ করে স্বীকার করুন।'
+        };
+        
+        const message = testMessages[this.selectedMotherTongue];
+        
+        // Simulate voice synthesis
+        this.simulateVoiceSynthesis(message, this.selectedMotherTongue)
+            .then(() => {
+                // Success
+                feedback.textContent = '✓ Voice alert test successful!';
+                feedback.className = 'test-feedback show success';
+            })
+            .catch(() => {
+                // Error
+                feedback.textContent = '✗ Voice synthesis not available in this browser.';
+                feedback.className = 'test-feedback show error';
+            })
+            .finally(() => {
+                // Reset button
+                setTimeout(() => {
+                    testBtn.disabled = false;
+                    testBtn.innerHTML = '<i class="fas fa-volume-up"></i> Test Voice Alert';
+                    feedback.className = 'test-feedback';
+                }, 3000);
+            });
+    }
+
+    simulateVoiceSynthesis(message, language) {
+        return new Promise((resolve, reject) => {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(message);
+                
+                // Set language based on selection
+                const langMap = {
+                    en: 'en-US',
+                    ms: 'ms-MY',
+                    zh: 'zh-CN',
+                    ta: 'ta-IN',
+                    bn: 'bn-IN'
+                };
+                
+                utterance.lang = langMap[language] || 'en-US';
+                utterance.rate = 1.1;
+                utterance.pitch = 1.2;
+                utterance.volume = 1.0;
+                
+                utterance.onend = () => resolve();
+                utterance.onerror = () => reject();
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                reject(new Error('Speech synthesis not supported'));
+            }
+        });
     }
 
     changeLanguage(lang) {
@@ -348,7 +491,22 @@ class GatewayPortal {
         proceedBtn.textContent = 'Proceed to Guardian Hub';
         proceedBtn.onclick = () => this.proceedToDashboard('worker');
         
+        // Store worker language preference
+        this.storeWorkerLanguagePreference();
+        
         regContent.appendChild(proceedBtn);
+    }
+
+    storeWorkerLanguagePreference() {
+        // Store the selected mother tongue in localStorage for the worker session
+        const workerData = {
+            motherTongue: this.selectedMotherTongue,
+            language: this.selectedMotherTongue,
+            registrationTime: new Date().toISOString()
+        };
+        
+        localStorage.setItem('umsic_worker_language', JSON.stringify(workerData));
+        console.log('Worker language preference stored:', workerData);
     }
 
     handleSupervisorRegistration(e) {

@@ -105,7 +105,12 @@ class GatewayPortal {
         document.querySelectorAll('.role-card').forEach(card => {
             card.addEventListener('click', (e) => {
                 const role = e.currentTarget.dataset.role;
-                this.selectRole(role);
+                // For demo purposes, allow direct navigation with Ctrl/Cmd key
+                if (e.ctrlKey || e.metaKey) {
+                    window.location.href = `${role}.html`;
+                } else {
+                    this.selectRole(role);
+                }
             });
         });
 
@@ -444,12 +449,11 @@ class GatewayPortal {
             </div>
         `;
         
-        // Simulate redirect
+        // Simulate redirect - navigate to the appropriate page
         setTimeout(() => {
-            // This would normally load the appropriate dashboard
-            alert(`${role.charAt(0).toUpperCase() + role.slice(1)} dashboard would load here in the full implementation.`);
-            this.showGateway();
-        }, 3000);
+            // Navigate to the appropriate dashboard page
+            window.location.href = `${role}.html`;
+        }, 2000);
     }
 
     showGateway() {

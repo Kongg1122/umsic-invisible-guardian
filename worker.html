@@ -138,6 +138,27 @@
                 </div>
             </section>
 
+            <!-- Active Guardian Danger Alert Demo -->
+            <section class="danger-alert-demo">
+                <h3><i class="fas fa-radiation"></i> Active Guardian Alert Demo</h3>
+                
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <label for="alertLanguage">Alert Language:</label>
+                    <select id="alertLanguage" class="language-select">
+                        <option value="en">English</option>
+                        <option value="ms">Bahasa Melayu</option>
+                        <option value="bn">বাংলা (Bengali)</option>
+                    </select>
+                </div>
+                
+                <!-- Simulation Button -->
+                <button class="simulate-danger-btn" id="simulateDangerBtn">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Simulate Danger Zone Entry</span>
+                </button>
+            </section>
+
             <!-- Quick Actions -->
             <section class="quick-actions">
                 <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
@@ -176,6 +197,23 @@
                     <button class="btn btn-primary" id="acknowledgeBtn">Acknowledge</button>
                     <button class="btn btn-secondary" id="dismissBtn">Dismiss</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Active Guardian Danger Alert Overlay -->
+        <div class="danger-alert-overlay" id="dangerAlertOverlay">
+            <div class="danger-alert-content">
+                <div class="danger-alert-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="danger-alert-message">
+                    <h1 id="dangerAlertTitle">DANGER!</h1>
+                    <p id="dangerAlertText">High Risk Zone. Evacuate immediately!</p>
+                </div>
+                <button class="i-am-safe-btn" id="iAmSafeBtn">
+                    <i class="fas fa-check-circle"></i>
+                    <span>I am Safe</span>
+                </button>
             </div>
         </div>
 

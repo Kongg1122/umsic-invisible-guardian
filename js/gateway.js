@@ -6,6 +6,35 @@ class GatewayPortal {
         this.currentLanguage = 'en';
         this.selectedRole = null;
         this.selectedMotherTongue = 'ms'; // Default to Malay
+        
+        // Nationality to language mapping for Malaysia's common foreign workers
+        this.nationalityLanguageMap = {
+            'MALAYSIA': { code: 'ms', name: 'Bahasa Melayu', voice: 'ms-MY' },
+            'INDONESIA': { code: 'id', name: 'Bahasa Indonesia', voice: 'id-ID' },
+            'BANGLADESH': { code: 'bn', name: 'বাংলা (Bengali)', voice: 'bn-IN' },
+            'INDIA': { code: 'hi', name: 'हिन्दी (Hindi)', voice: 'hi-IN' },
+            'PAKISTAN': { code: 'ur', name: 'اردو (Urdu)', voice: 'ur-PK' },
+            'PHILIPPINES': { code: 'tl', name: 'Filipino', voice: 'tl-PH' },
+            'MYANMAR': { code: 'my', name: 'မြန်မာ (Myanmar)', voice: 'my-MM' },
+            'THAILAND': { code: 'th', name: 'ไทย (Thai)', voice: 'th-TH' },
+            'VIETNAM': { code: 'vi', name: 'Tiếng Việt', voice: 'vi-VN' },
+            'CAMBODIA': { code: 'km', name: 'ខ្មែរ (Khmer)', voice: 'km-KH' },
+            'NEPAL': { code: 'ne', name: 'नेपाली (Nepali)', voice: 'ne-NP' },
+            'SRI LANKA': { code: 'ta', name: 'தமிழ் (Tamil)', voice: 'ta-IN' },
+            'CHINA': { code: 'zh', name: '中文 (Mandarin)', voice: 'zh-CN' },
+            'SINGAPORE': { code: 'en', name: 'English', voice: 'en-SG' },
+            'UNITED KINGDOM': { code: 'en', name: 'English', voice: 'en-GB' },
+            'AUSTRALIA': { code: 'en', name: 'English', voice: 'en-AU' },
+            'UNITED STATES': { code: 'en', name: 'English', voice: 'en-US' }
+        };
+
+        // Passport scanning state
+        this.passportScanning = {
+            isProcessing: false,
+            cameraStream: null,
+            currentPassportData: null,
+            detectedLanguage: null
+        };
         this.translations = {
             en: {
                 welcomeTitle: 'Welcome to Sovereign Entry',
@@ -118,6 +147,7 @@ class GatewayPortal {
         // Registration forms
         this.setupRegistrationForms();
         this.setupMotherTongueDetection();
+        this.setupPassportScanning();
     }
 
     setupRegistrationForms() {
@@ -175,6 +205,43 @@ class GatewayPortal {
                 this.testVoiceAlert();
             });
         }
+    }
+
+    setupPassportScanning() {
+        // Passport upload event listener
+        const passportUpload = document.getElementById('passportUpload');
+        if (passportUpload) {
+            passportUpload.addEventListener('change', (e) => {
+                this.handlePassportUpload(e);
+            });
+        }
+
+        // Drag and drop for passport scan area
+        const scanArea = document.getElementById('passportScanArea');
+        if (scanArea) {
+            scanArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                scanArea.style.borderColor = '#00ff00';
+                scanArea.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.3)';
+            });
+
+            scanArea.addEventListener('dragleave', () => {
+                scanArea.style.borderColor = '';
+                scanArea.style.boxShadow = '';
+            });
+
+            scanArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                scanArea.style.borderColor = '';
+                scanArea.style.boxShadow = '';
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    this.processPassportFile(files[0]);
+                }
+            });
+        }
+
+        console.log('📷 Passport scanning system initialized in gateway');
     }
 
     selectMotherTongue(lang) {
@@ -418,6 +485,145 @@ class GatewayPortal {
         }
     }
 
+    // Passport Scanning Methods
+    handlePassportUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.processPassportFile(file);
+        }
+    }
+
+    async processPassportFile(file) {
+        if (this.passportScanning.isProcessing) return;
+        
+        this.passportScanning.isProcessing = true;
+        this.showPassportLoading(true);
+        
+        try {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const imageData = e.target.result;
+                await this.extractPassportData(imageData);
+            };
+            reader.readAsDataURL(file);
+        } catch (error) {
+            console.error('Error processing passport file:', error);
+            this.showPassportLoading(false);
+            this.passportScanning.isProcessing = false;
+        }
+    }
+
+    async extractPassportData(imageData) {
+        try {
+            console.log('🔍 Starting OCR extraction...');
+            
+            // Use Tesseract.js for OCR
+            const result = await Tesseract.recognize(
+                imageData,
+                'eng',
+                {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text') {
+                            const progress = Math.round(m.progress * 100);
+                            console.log(`🔍 OCR Progress: ${progress}%`);
+                        }
+                    }
+                }
+            );
+            
+            const extractedText = result.data.text;
+            console.log('✅ OCR extraction completed');
+            console.log('📝 Extracted text:', extractedText.substring(0, 200));
+            
+            // Parse passport information
+            const passportData = this.parsePassportData(extractedText);
+            this.displayPassportData(passportData);
+            
+            // Detect language from nationality
+            this.detectAndSetLanguage(passportData.nationality);
+            
+        } catch (error) {
+            console.error('❌ OCR failed:', error.message);
+            alert('Passport scanning failed. Please try again with a clearer image.');
+        } finally {
+            this.passportScanning.isProcessing = false;
+            this.showPassportLoading(false);
+        }
+    }
+
+    parsePassportData(text) {
+        // Simple passport data parsing (in production, use more sophisticated parsing)
+        const lines = text.split('\n').filter(line => line.trim());
+        
+        // Look for passport number (usually alphanumeric)
+        const passportNoMatch = text.match(/[A-Z]{1,2}\d{6,9}/);
+        const passportNo = passportNoMatch ? passportNoMatch[0] : 'Not detected';
+        
+        // Look for nationality
+        const nationalityMatch = text.match(/NATIONALITY[:\s]*([A-Z]+)/i);
+        const nationality = nationalityMatch ? nationalityMatch[1].toUpperCase() : 'UNKNOWN';
+        
+        // Extract name (simplified - in production, use MRZ parsing)
+        const nameMatch = text.match(/(?:NAME|SURNAME|GIVEN NAMES?)[:\s]*([A-Z\s]+)/i);
+        const name = nameMatch ? nameMatch[1].trim() : 'Not detected';
+        
+        return {
+            name: name,
+            passportNo: passportNo,
+            nationality: nationality,
+            fullText: text
+        };
+    }
+
+    displayPassportData(data) {
+        // Update passport result section
+        document.getElementById('scanResult').style.display = 'block';
+        document.getElementById('detectedName').textContent = data.name;
+        document.getElementById('detectedPassportNo').textContent = data.passportNo;
+        document.getElementById('detectedNationality').textContent = data.nationality;
+        
+        this.passportScanning.currentPassportData = data;
+        console.log('✅ Passport data displayed:', data);
+    }
+
+    detectAndSetLanguage(nationality) {
+        const langConfig = this.nationalityLanguageMap[nationality] ||
+                          this.nationalityLanguageMap['UNITED STATES']; // Default to English
+        
+        const langCode = langConfig.code;
+        const langName = langConfig.name;
+        const voice = langConfig.voice;
+        
+        // Update UI
+        document.getElementById('detectedLanguage').textContent = langName;
+        document.getElementById('languageDisplayText').textContent = `${langName} (${langCode.toUpperCase()})`;
+        
+        // Store detected language
+        this.passportScanning.detectedLanguage = {
+            code: langCode,
+            name: langName,
+            voice: voice
+        };
+        
+        // Auto-select the detected language in mother tongue options
+        this.selectMotherTongue(langCode);
+        
+        console.log(`🌏 Language detected: ${langName} for ${nationality}`);
+    }
+
+    showPassportLoading(show) {
+        const spinner = document.getElementById('loadingSpinner');
+        const placeholder = document.getElementById('scanPlaceholder');
+        
+        if (show) {
+            spinner.style.display = 'block';
+            placeholder.style.display = 'none';
+        } else {
+            spinner.style.display = 'none';
+            placeholder.style.display = 'block';
+        }
+    }
+
     startScanning() {
         const scanBtn = document.querySelector('.scan-btn');
         const scanArea = document.querySelector('.scan-area');
@@ -502,7 +708,9 @@ class GatewayPortal {
         const workerData = {
             motherTongue: this.selectedMotherTongue,
             language: this.selectedMotherTongue,
-            registrationTime: new Date().toISOString()
+            registrationTime: new Date().toISOString(),
+            passportData: this.passportScanning.currentPassportData,
+            detectedLanguage: this.passportScanning.detectedLanguage
         };
         
         localStorage.setItem('umsic_worker_language', JSON.stringify(workerData));
@@ -682,5 +890,95 @@ document.addEventListener('DOMContentLoaded', () => {
 function showGateway() {
     if (window.gatewayPortal) {
         window.gatewayPortal.showGateway();
+    }
+}
+
+// Global functions for passport camera
+let passportCameraStream = null;
+
+async function toggleCamera() {
+    const cameraBtn = document.getElementById('cameraBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const cameraFeed = document.getElementById('cameraFeed');
+    const placeholder = document.getElementById('scanPlaceholder');
+    
+    if (passportCameraStream) {
+        // Stop camera
+        passportCameraStream.getTracks().forEach(track => track.stop());
+        passportCameraStream = null;
+        cameraFeed.style.display = 'none';
+        captureBtn.style.display = 'none';
+        placeholder.style.display = 'block';
+        cameraBtn.innerHTML = '<i class="fas fa-camera"></i> Use Camera';
+    } else {
+        // Start camera
+        try {
+            passportCameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' }
+            });
+            cameraFeed.srcObject = passportCameraStream;
+            cameraFeed.style.display = 'block';
+            captureBtn.style.display = 'inline-flex';
+            placeholder.style.display = 'none';
+            cameraBtn.innerHTML = '<i class="fas fa-camera-slash"></i> Stop Camera';
+            
+            console.log('📷 Passport camera started');
+        } catch (error) {
+            console.error('❌ Camera access denied:', error.message);
+            alert('Camera access denied. Please check your permissions.');
+        }
+    }
+}
+
+function capturePhoto() {
+    const cameraFeed = document.getElementById('cameraFeed');
+    const canvas = document.getElementById('passportCanvas');
+    const context = canvas.getContext('2d');
+    
+    canvas.width = cameraFeed.videoWidth;
+    canvas.height = cameraFeed.videoHeight;
+    context.drawImage(cameraFeed, 0, 0);
+    
+    const imageData = canvas.toDataURL('image/jpeg');
+    window.gatewayPortal.extractPassportData(imageData);
+    
+    // Stop camera after capture
+    toggleCamera();
+}
+
+function confirmPassportRegistration() {
+    if (!window.gatewayPortal.passportScanning.currentPassportData ||
+        !window.gatewayPortal.passportScanning.detectedLanguage) {
+        alert('No passport data detected. Please scan your passport first.');
+        return;
+    }
+    
+    const passportData = window.gatewayPortal.passportScanning.currentPassportData;
+    const languageData = window.gatewayPortal.passportScanning.detectedLanguage;
+    
+    // Update selected mother tongue with detected language
+    window.gatewayPortal.selectedMotherTongue = languageData.code;
+    
+    // Store worker data with passport information
+    window.gatewayPortal.storeWorkerLanguagePreference();
+    
+    console.log('✅ Passport registration confirmed:', passportData.name);
+    alert(`Registration successful! Welcome, ${passportData.name}. Safety alerts will be in ${languageData.name}.`);
+    
+    // Enable biometric capture and proceed
+    window.gatewayPortal.captureBiometric();
+}
+
+function manualLanguageOverride() {
+    const languages = Object.entries(window.gatewayPortal.nationalityLanguageMap)
+        .map(([key, value]) => `${key}: ${value.name}`)
+        .join('\n');
+    
+    const selected = prompt(`Select language by entering nationality code:\n${languages}\n\nEnter code (e.g., MALAYSIA, INDONESIA):`);
+    
+    if (selected && window.gatewayPortal.nationalityLanguageMap[selected.toUpperCase()]) {
+        const langConfig = window.gatewayPortal.nationalityLanguageMap[selected.toUpperCase()];
+        window.gatewayPortal.detectAndSetLanguage(selected.toUpperCase());
+        console.log(`🔧 Manual override: Language set to ${langConfig.name}`);
     }
 }

@@ -17,7 +17,8 @@ class GuardianHub {
                 harness: false
             },
             language: 'ms',
-            motherTongue: 'ms'
+            motherTongue: 'ms',
+            isRegistered: false
         };
 
         this.safetyZones = [
@@ -43,6 +44,7 @@ class GuardianHub {
         this.loadWorkerProfile();
         this.initializeProximityMonitoring();
         this.setupHapticFeedback();
+        this.checkWorkerRegistration();
         
         console.log('🛡️ Guardian Hub initialized for worker:', this.workerData.name);
         console.log('🌏 Worker language preference:', this.workerData.motherTongue);
@@ -80,6 +82,15 @@ class GuardianHub {
             this.showSafetyGuide();
         });
 
+        // Active Guardian Danger Alert Demo
+        document.getElementById('simulateDangerBtn').addEventListener('click', () => {
+            this.triggerDangerAlertDemo();
+        });
+
+        document.getElementById('iAmSafeBtn').addEventListener('click', () => {
+            this.dismissDangerAlert();
+        });
+
         // Alert actions
         document.getElementById('acknowledgeBtn').addEventListener('click', () => {
             this.acknowledgeAlert();
@@ -98,6 +109,7 @@ class GuardianHub {
             }
         });
     }
+
 
     generateQRCode() {
         const qrData = {
@@ -366,30 +378,66 @@ class GuardianHub {
             danger: {
                 en: 'Danger! Exit the crane area immediately!',
                 ms: 'Bahaya! Keluar dari kawasan kren segera!',
-                zh: '危险！立即离开起重机区域！',
+                id: 'Bahaya! Segera keluar dari area crane!',
+                bn: 'বিপদ! অবিলম্বে ক্রেন এলাকা ত্যাগ করুন!',
+                hi: 'खतरा! तुरंत क्रेन क्षेत्र से बाहर निकलें!',
+                ur: 'خطر! فورا کرین کے علاقے سے باہر نکلیں!',
+                tl: 'Peligro! Lumabas agad sa lugar ng crane!',
+                my: 'ဘေးအန္တရာယ်! ခရိန်းဧရိယာမှ ချက်ချင်းထွက်ပါ!',
+                th: 'อันตราย! ออกจากพื้นที่เครนทันที!',
+                vi: 'Nguy hiểm! Ngay lập tức rời khỏi khu vực cần cẩu!',
+                km: 'គ្រោះថ្នាក់! ចេញពីតំបន់គ្រឿងកិនភ្លើងភ្លាមៗ!',
+                ne: 'खतरा! तुरुन्त क्रेन क्षेत्रबाट बाहिर निस्कनुहोस्!',
                 ta: 'ஆபத்து! உடனடியாக கிரேன் பகுதியை விட்டு வெளியேறுங்கள்!',
-                bn: 'বিপদ! অবিলম্বে ক্রেন এলাকা ত্যাগ করুন!'
+                zh: '危险！立即离开起重机区域！'
             },
             caution: {
                 en: 'Warning! You are entering a caution zone. Wear proper PPE.',
                 ms: 'Amaran! Anda memasuki kawasan berhati-hati. Pakai PPE yang betul.',
-                zh: '警告！您正在进入警戒区域。请穿戴适当的个人防护装备。',
+                id: 'Peringatan! Anda memasuki area peringatan. Gunakan PPE yang tepat.',
+                bn: 'সতর্কতা! আপনি একটি সতর্কতা অঞ্চলে প্রবেশ করছেন। সঠিক PPE পরিধান করুন।',
+                hi: 'चेतावनी! आप एक सावधानी क्षेत्र में प्रवेश कर रहे हैं। उचित PPE पहनें।',
+                ur: 'انتباہ! آپ احتیاطی علاقے میں داخل ہو رہے ہیں۔ مناسب PPE پہنیں۔',
+                tl: 'Babala! Papasok ka sa zone ng pag-iingat. Suot ang tamang PPE.',
+                my: 'သတိပေးချက်! သင်သည် သတိပေးဇုန်သို့ ဝင်ရောက်နေပါသည်။ သင့်တော်သော PPE ကို ဝတ်ပါ။',
+                th: 'คำเตือน! คุณกำลังเข้าสู่เขตความระมัดระวัง สวมใส่ PPE ที่เหมาะสม',
+                vi: 'Cảnh báo! Bạn đang vào khu vực cảnh báo. Hãy đeo PPE phù hợp.',
+                km: 'ព្រមាន! អ្នកកំពុងចូលទៅក្នុងតំបន់ប្រុងប្រយ័ត្ន។ ពាក់ PPE ដែលត្រឹមត្រូវ។',
+                ne: 'चेतावनी! तपाईं सावधानी क्षेत्रमा प्रवेश गर्दै हुनुहुन्छ। उचित PPE लगाउनुहोस्।',
                 ta: 'எச்சரிக்கை! நீங்கள் ஒரு எச்சரிக்கை மண்டலத்திற்குள் நுழைகிறீர்கள். சரியான PPE அணியவும்.',
-                bn: 'সতর্কতা! আপনি একটি সতর্কতা অঞ্চলে প্রবেশ করছেন। সঠিক PPE পরিধান করুন।'
+                zh: '警告！您正在进入警戒区域。请穿戴适当的个人防护装备。'
             },
             ppe_violation: {
                 en: 'PPE violation detected! Please wear your safety equipment.',
                 ms: 'Pelanggaran PPE dikesan! Sila pakai peralatan keselamatan anda.',
-                zh: '检测到个人防护装备违规！请穿戴您的安全设备。',
+                id: 'Pelanggaran PPE terdeteksi! Silakan gunakan peralatan keselamatan Anda.',
+                bn: 'PPE লঙ্ঘন সনাক্ত হয়েছে! অনুগ্রহ করে আপনার সুরক্ষা সরঞ্জাম পরিধান করুন।',
+                hi: 'PPE उल्लंघन का पता चला! कृपया अपनी सुरक्षा उपकरण पहनें।',
+                ur: 'PPE کی خلاف ورزی کا پتہ چلا! براہ کرم اپنی حفاظتی سامان پہنیں۔',
+                tl: 'Nadetect na paglabag sa PPE! Mangyaring suot ang iyong safety equipment.',
+                my: 'PPE ဉွားမှုကို တွေ့ရှိပါသည်။ သင့်လုံခြုံရေးပစ္စည်းများကို ဝတ်ပါ။',
+                th: 'ตรวจพบการละเมิด PPE! กรุณาสวมใส่อุปกรณ์ความปลอดภัยของคุณ',
+                vi: 'Phát hiện vi phạm PPE! Vui lòng đeo thiết bị an toàn của bạn.',
+                km: 'ការបំពាន PPE ត្រូវបានរកឃើញ! សូមពាក់ឧបករណ៍សុវត្ថិភាពរបស់អ្នក។',
+                ne: 'PPE उल्लंघन पत्ता लाग्यो! कृपया आफ्नो सुरक्षा उपकरण लगाउनुहोस्।',
                 ta: 'PPE மீறல் கண்டறியப்பட்டது! தயவுசெய்து உங்கள் பாதுகாப்பு உபகரணங்களை அணியவும்.',
-                bn: 'PPE লঙ্ঘন সনাক্ত হয়েছে! অনুগ্রহ করে আপনার সুরক্ষা সরঞ্জাম পরিধান করুন।'
+                zh: '检测到个人防护装备违规！请穿戴您的安全设备。'
             },
             emergency: {
                 en: 'Emergency! All personnel proceed to assembly point immediately!',
                 ms: 'Kecemasan! Semua kakitangan pergi ke titik perhimpunan dengan segera!',
-                zh: '紧急情况！所有人员立即前往集合点！',
+                id: 'Darurat! Semua personel segera menuju ke titik kumpul!',
+                bn: 'জরুরি অবস্থা! সমস্ত কর্মী অবিলম্বে সমাবেশ স্থলে যান!',
+                hi: 'आपातकाल! सभी कर्मचारी तुरंत सभा स्थल पर जाएं!',
+                ur: 'ہنگامی! تمام عملہ فوراً اجتماع کی جگہ جائیں!',
+                tl: 'Emergency! Lahat ng personnel, pumunta sa assembly point agad!',
+                my: 'အရေးပေါ်! ဝန်ထမ်းအားလုံး ချက်ချင်း စုစည်းရာဇုန်သို့ သွားပါ!',
+                th: 'ฉุกเฉิน! บุคลากรทั้งหมดให้ไปยังจุดรวมพลทันที!',
+                vi: 'Khẩn cấp! Tất cả nhân viên ngay lập tức đến điểm tập kết!',
+                km: 'អាសន្ន! បុគ្គលិកទាំងអស់ត្រូវទៅកន្លែងប្រជុំភ្លាមៗ!',
+                ne: 'आपतकाल! सबै कर्मचारी तुरुन्त सभा स्थलमा जानुहोस्!',
                 ta: 'அவசரநிலை! அனைத்து ஊழியர்களும் உடனடியாக கூட்ட புள்ளிக்குச் செல்லுங்கள்!',
-                bn: 'জরুরি অবস্থা! সমস্ত কর্মী অবিলম্বে সমাবেশ স্থলে যান!'
+                zh: '紧急情况！所有人员立即前往集合点！'
             }
         };
 
@@ -404,13 +452,22 @@ class GuardianHub {
             
             const utterance = new SpeechSynthesisUtterance(message);
             
-            // Set language based on worker's mother tongue
+            // Extended language mapping for all supported languages
             const langMap = {
                 en: 'en-US',
                 ms: 'ms-MY',
-                zh: 'zh-CN',
+                id: 'id-ID',
+                bn: 'bn-IN',
+                hi: 'hi-IN',
+                ur: 'ur-PK',
+                tl: 'tl-PH',
+                my: 'my-MM',
+                th: 'th-TH',
+                vi: 'vi-VN',
+                km: 'km-KH',
+                ne: 'ne-NP',
                 ta: 'ta-IN',
-                bn: 'bn-IN'
+                zh: 'zh-CN'
             };
             
             utterance.lang = langMap[this.workerData.motherTongue] || 'ms-MY';
@@ -420,7 +477,7 @@ class GuardianHub {
             
             // Add event listeners for better control
             utterance.onstart = () => {
-                console.log(`🔊 Speaking alert in ${this.workerData.motherTongue}:`, message);
+                console.log(`🔊 Speaking alert in ${this.workerData.motherTongue} (${langMap[this.workerData.motherTongue]}):`, message);
             };
             
             utterance.onerror = (event) => {
@@ -728,11 +785,168 @@ class GuardianHub {
         console.log('🚨 Emergency alert broadcasted:', emergency);
     }
 
+    checkWorkerRegistration() {
+        // Check if worker is already registered from gateway
+        const storedWorker = localStorage.getItem('umsic_worker_language');
+        if (storedWorker) {
+            try {
+                const workerData = JSON.parse(storedWorker);
+                this.workerData.motherTongue = workerData.motherTongue || 'ms';
+                this.workerData.language = workerData.language || 'ms';
+                this.workerData.name = workerData.passportData?.name || this.workerData.name;
+                this.workerData.passportNo = workerData.passportData?.passportNo;
+                this.workerData.nationality = workerData.passportData?.nationality;
+                this.workerData.isRegistered = true;
+                
+                console.log('✅ Worker registration loaded from gateway:', this.workerData.name);
+                console.log('🌏 Worker language set to:', this.workerData.motherTongue);
+                
+                // Update worker info display
+                const workerNameElement = document.querySelector('.worker-name');
+                if (workerNameElement && workerData.passportData?.name) {
+                    workerNameElement.textContent = workerData.passportData.name;
+                }
+            } catch (error) {
+                console.error('Error loading worker registration:', error);
+            }
+        }
+    }
+
     toggleMenu() {
         const menu = document.getElementById('sideMenu');
         menu.classList.toggle('active');
     }
+
+    // Active Guardian Danger Alert Demo Methods
+    triggerDangerAlertDemo() {
+        const selectedLanguage = document.getElementById('alertLanguage').value;
+        const alertMessages = {
+            en: {
+                title: "DANGER!",
+                text: "High Risk Zone. Evacuate immediately!"
+            },
+            ms: {
+                title: "BAHAYA!",
+                text: "Kawasan Berisiko Tinggi. Keluar sekarang!"
+            },
+            bn: {
+                title: "বিপদ!",
+                text: "উচ্চ ঝুঁকির অঞ্চল। অবিলম্বে সরে যান!"
+            }
+        };
+
+        const message = alertMessages[selectedLanguage];
+        
+        // Update alert content
+        document.getElementById('dangerAlertTitle').textContent = message.title;
+        document.getElementById('dangerAlertText').textContent = message.text;
+        
+        // Show the danger alert overlay
+        const dangerOverlay = document.getElementById('dangerAlertOverlay');
+        dangerOverlay.classList.add('active');
+        
+        // Trigger haptic feedback
+        this.triggerHapticFeedback('danger');
+        
+        // Play audio alert in selected language
+        this.speakDangerAlert(message.text, selectedLanguage);
+        
+        // Log the alert
+        console.log(`🚨 Active Guardian Danger Alert triggered in ${selectedLanguage}:`, message);
+        
+        // Send alert to supervisor system (simulation)
+        this.sendDangerAlertToSupervisor({
+            type: 'danger_zone_entry',
+            language: selectedLanguage,
+            message: message,
+            timestamp: new Date().toISOString(),
+            workerId: this.workerData.id
+        });
+    }
+
+    dismissDangerAlert() {
+        const dangerOverlay = document.getElementById('dangerAlertOverlay');
+        dangerOverlay.classList.remove('active');
+        
+        // Stop any ongoing speech
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        
+        // Log the dismissal
+        console.log('✅ Danger alert dismissed by worker:', this.workerData.name);
+        
+        // Send acknowledgment to supervisor
+        this.sendDangerAlertAcknowledgment({
+            type: 'danger_alert_acknowledged',
+            workerId: this.workerData.id,
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    speakDangerAlert(message, language) {
+        if ('speechSynthesis' in window) {
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(message);
+            
+            // Language mapping for text-to-speech
+            const langMap = {
+                en: 'en-US',
+                ms: 'ms-MY',
+                bn: 'bn-IN'
+            };
+            
+            utterance.lang = langMap[language] || 'en-US';
+            utterance.rate = 1.3; // Slightly faster for urgency
+            utterance.pitch = 1.6; // Higher pitch for alert
+            utterance.volume = 1.0;
+            
+            // Add event listeners
+            utterance.onstart = () => {
+                console.log(`🔊 Speaking danger alert in ${language} (${langMap[language]}):`, message);
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('❌ Danger alert speech synthesis error:', event);
+            };
+            
+            utterance.onend = () => {
+                console.log('✅ Danger alert speech completed');
+            };
+            
+            speechSynthesis.speak(utterance);
+        } else {
+            console.warn('⚠️ Speech synthesis not supported in this browser');
+        }
+    }
+
+    sendDangerAlertToSupervisor(alertData) {
+        // Simulate sending danger alert to supervisor system
+        console.log('🚨 Danger alert sent to supervisor system:', alertData);
+        
+        // In a real implementation, this would send data to the backend
+        // fetch('/api/alerts/danger', {
+        //     method: 'POST',
+        //     headers: { 'Content-Type': 'application/json' },
+        //     body: JSON.stringify(alertData)
+        // });
+    }
+
+    sendDangerAlertAcknowledgment(acknowledgmentData) {
+        // Simulate sending acknowledgment to supervisor system
+        console.log('📨 Danger alert acknowledgment sent:', acknowledgmentData);
+        
+        // In a real implementation, this would send data to the backend
+        // fetch('/api/alerts/acknowledge', {
+        //     method: 'POST',
+        //     headers: { 'Content-Type': 'application/json' },
+        //     body: JSON.stringify(acknowledgmentData)
+        // });
+    }
 }
+
 
 // Initialize Guardian Hub when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
